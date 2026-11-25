@@ -32,7 +32,7 @@ def abrir_dex():
         mensagem.config(text="Pokémon não encontrado!")
         return 
 
-    janela_inicio.destroy()
+    janela_inicio.withdraw()
 
     mostrar_pokedex(info_do_poke)
 
@@ -41,13 +41,36 @@ cores = ["#2f2f44", "#feffff", "#6f9fbd", "#2d485b", "#403d3d", "#ee3c39"]
 
 def mostrar_pokedex(info_do_poke):
 
+    def anterior():
+        id_pokemon = info_do_poke['id'] - 1
+
+        if id_pokemon < 1:
+            return
+
+        novo_pokemon = buscar_poke(str(id_pokemon))
+
+        if novo_pokemon:
+            janela.destroy()
+            mostrar_pokedex(novo_pokemon)
+
+    def proximo():
+        id_pokemon = info_do_poke['id'] + 1
+
+        novo_pokemon = buscar_poke(str(id_pokemon))
+
+        if novo_pokemon:
+            janela.destroy()
+            mostrar_pokedex(novo_pokemon)
+
+    def pesquisar():
+        janela.destroy()
+        janela_inicio.deiconify()
+
     if info_do_poke:
         print(f"Nome: {info_do_poke['name'].capitalize()}")
         print(f"ID: {info_do_poke['id']}")
         print(f"Espécie: {info_do_poke['species']['name'].capitalize()}")
         print(f"Tipo: {info_do_poke['types'][0]['type']['name'].capitalize()}")
-
-    sprite = info_do_poke['sprites']['front_default'] if info_do_poke else None
 
 #separando as habilidades
     habilidades_comuns = []
@@ -62,7 +85,7 @@ def mostrar_pokedex(info_do_poke):
                 habilidades_comuns.append(nome)
 
 #janela
-    janela = Tk()
+    janela = Toplevel(janela_inicio)
     janela.title("Pokédex")
     janela.geometry("600x540")
     janela.configure(bg=cores[1])
@@ -75,6 +98,27 @@ def mostrar_pokedex(info_do_poke):
 #frame
     frame_poke = Frame(janela, width=600, height=340, relief="flat")
     frame_poke.grid(row=1, column=0)
+
+#imagem do pokemon
+    sprite = info_do_poke['sprites']['front_default']
+
+    resposta = requests.get(sprite, stream=True)
+    resposta.raise_for_status()
+
+    foto_poke = Image.open(resposta.raw)
+    foto_poke = foto_poke.resize((250, 250))
+    foto_poke = ImageTk.PhotoImage(foto_poke)
+
+    imagem_poke = Label(
+        frame_poke,
+        image=foto_poke,
+        relief="flat",
+        bg=cores[1],
+        fg=cores[0]
+    )
+
+    imagem_poke.image = foto_poke
+    imagem_poke.place(x=100, y=85)
 
 #nome do pokemon
     nome_poke = Label(frame_poke, text=f"Nome: {info_do_poke['name'].capitalize()}", relief="flat", anchor="center", font=("Fixedsys 30"), bg=cores[1], fg=cores[0])
@@ -91,16 +135,6 @@ def mostrar_pokedex(info_do_poke):
 #id do pokemon
     id_poke = Label(frame_poke, text=f"ID: {info_do_poke['id']}", relief="flat", anchor="center", font=("Ivy 10 bold"), bg=cores[1], fg=cores[0])
     id_poke.place(x=12, y=105)
-
-#imagem do pokemon
-    foto_poke = Image.open(requests.get(sprite, stream=True).raw)
-    foto_poke = foto_poke.resize((250, 250))
-    foto_poke = ImageTk.PhotoImage(foto_poke)
-
-    imagem_poke = Label(frame_poke, image=foto_poke, relief="flat", bg=cores[1], fg=cores[0])
-    imagem_poke.place(x=100, y=85)
-
-    id_poke.lift()
 
 #status
     status_poke = Label(janela, text=f"Status", relief="flat", anchor="center", font=("Verdana 20"), bg=cores[1], fg=cores[0])
@@ -149,13 +183,15 @@ def mostrar_pokedex(info_do_poke):
         hidden_habil_poke.place(x=300, y=430)
 
 #botôes
-    botao_anterior = Button(frame_poke, text="Anterior", relief="raised", overrelief=RIDGE, anchor=NW, font=("Fixedsys 15"), bg=cores[0], fg=cores[1])
+    botao_anterior = Button(frame_poke, text="Anterior", relief="raised", overrelief=RIDGE, anchor=NW, font=("Fixedsys 15"), bg=cores[0], fg=cores[1], command=anterior)
     botao_anterior.place(x=380, y=15)
 
-    botao_proximo = Button(frame_poke, text="Próximo", relief="raised", overrelief=RIDGE, anchor=NW, font=("Fixedsys 15"), bg=cores[0], fg=cores[1])
+    botao_proximo = Button(frame_poke, text="Próximo", relief="raised", overrelief=RIDGE, anchor=NW, font=("Fixedsys 15"), bg=cores[0], fg=cores[1], command=proximo)
     botao_proximo.place(x=500, y=15)
 
-    janela.mainloop()
+    botao_pesquisar = Button(frame_poke, text="Pesquisar Pokémon", relief="raised", overrelief=RIDGE, anchor=NW, font=("Fixedsys 15"), bg=cores[0], fg=cores[1], command=pesquisar)
+    botao_pesquisar.place(x=380, y=80)
+
 
 #janela inicial
 janela_inicio = Tk()
