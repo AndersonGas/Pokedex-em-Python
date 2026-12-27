@@ -11,13 +11,23 @@ import requests
 url_base = "https://pokeapi.co/api/v2/"
 
 def buscar_poke(nome):
+    """Busca um Pokémon na PokéAPI pelo nome ou ID.
+
+    Retorna os dados do Pokémon ou None se não encontrar
+    ou se a rede falhar.
+    """
     url = f"{url_base}/pokemon/{nome.lower()}"
-    response = requests.get(url)
+
+    try:
+        response = requests.get(url, timeout=10)
+    except requests.RequestException as erro:
+        print(f"Erro de rede ao buscar o Pokémon: {erro}")
+        return None
 
     if response.status_code == 200:
         dado_pokemon = response.json()
         return dado_pokemon
-    else:    
+    else:
         print(f"Pokémon não encontrado! Erro {response.status_code}")
         return None
 
